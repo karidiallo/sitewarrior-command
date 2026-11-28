@@ -1,0 +1,7 @@
+'use strict';
+const assert=require('node:assert/strict');const {merge,equal}=require('../v27/merge.js');
+const b={tasks:[{id:'t1',owner:'Kari',status:'Open'},{id:'t2',owner:'Adi',status:'Open'}],messages:[],mindmap:{nodes:[],edges:[]},mentionRead:{Kari:[],Adi:[],Martyna:[]}};
+const a=structuredClone(b),r=structuredClone(b);a.tasks[0].owner='Martyna';r.tasks[1].status='Done';a.messages.push({id:'m1',text:'one'});r.messages.push({id:'m2',text:'two'});a.mindmap.nodes.push({id:'n1',x:0});r.mindmap.nodes.push({id:'n2',x:1});let out=merge(b,a,r);assert.deepEqual(out.conflicts,[]);assert.equal(out.value.tasks[0].owner,'Martyna');assert.equal(out.value.tasks[1].status,'Done');assert.equal(out.value.messages.length,2);assert.equal(out.value.mindmap.nodes.length,2);
+const c=structuredClone(b),d=structuredClone(b);c.tasks[0].owner='Adi';d.tasks[0].owner='Martyna';out=merge(b,c,d);assert(out.conflicts.length===1);assert(out.conflicts[0].endsWith('.owner'));
+const del=structuredClone(b),edit=structuredClone(b);del.tasks.shift();edit.tasks[0].status='Done';assert(merge(b,del,edit).conflicts.length===1);
+const read1=structuredClone(b),read2=structuredClone(b);read1.mentionRead.Kari.push('m1');read2.mentionRead.Kari.push('m2');assert.deepEqual(new Set(merge(b,read1,read2).value.mentionRead.Kari),new Set(['m1','m2']));assert(equal({a:1,b:2},{b:2,a:1}));console.log('PASS V2.7 merge: disjoint records, concurrent messages, mindmap, mentions, conflicting fields, delete/edit');
